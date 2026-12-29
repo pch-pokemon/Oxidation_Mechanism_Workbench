@@ -56,11 +56,7 @@ def export_plots(result, out):
             ax.grid(alpha=0.15)
             if channel.get("states"):
                 ax.legend(fontsize=8)
-        fig.suptitle(
-            "Synthetic demonstration"
-            if result["mode"] == "demo"
-            else "Six-channel mechanism space"
-        )
+        fig.suptitle("Six-channel mechanism space")
         fig.tight_layout()
         for suffix in ["png", "svg", "pdf"]:
             fig.savefig(

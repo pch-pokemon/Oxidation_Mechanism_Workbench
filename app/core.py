@@ -1,4 +1,4 @@
-"""Validation, deterministic demonstration and calibrated six-channel retrieval."""
+"""Material-state validation, calibrated six-channel retrieval and mechanism screening."""
 
 from pathlib import Path
 import json, io, re
@@ -105,7 +105,7 @@ def validate(df):
         raise ValueError("特征包含空值、非数值或无穷值。请明确补全，软件不自动填零。")
     if (df[FEATURES] < 0).any().any():
         raise ValueError("成分、温度和时间不能为负。")
-    if ((df[ELEMENTS].sum(axis=1) - 100).abs() > 0.2).any():
+    if ((df[ELEMENTS].sum(axis=1) - 100).abs() > 0.2 + 1e-9).any():
         raise ValueError("元素含量须采用 at.% 且总和为 100±0.2。wt.% 数据请先转换。")
     if (df["Temperature"] <= 0).any() or (df["E_Time"] <= 0).any():
         raise ValueError("氧化温度和暴露时间须大于零。")
@@ -117,74 +117,19 @@ def validate(df):
 
 
 def generate(n=180, seed=42, generation_config=None):
-    if generation_config is not None:
-        from app.candidate_generation import generate_candidates
+    """Generate distinct feasible alloy states; no synthetic prediction is performed."""
+    from app.candidate_generation import generate_candidates
 
-        return generate_candidates(n, seed, generation_config)[0]
-    if not 2 <= n <= 800:
-        raise ValueError("候选数量须在 2–800 之间。")
-    rng = np.random.default_rng(seed)
-    rows = []
-    while len(rows) < n:
-        row = dict.fromkeys(FEATURES, 0.0)
-        for k, (lo, hi) in RANGES.items():
-            row[k] = float(rng.integers(round(lo * 2), round(hi * 2) + 1) / 2)
-        row["Co"] = 100 - sum(row[k] for k in RANGES)
-        if not 40 <= row["Co"] <= 80:
-            continue
-        row.update(
-            solu_temp=1200,
-            solu_time=12,
-            aging_temp=900,
-            aging_time=100,
-            Temperature=900,
-            E_Time=100,
-            sample_id=f"DEMO{len(rows)+1:04d}",
-            alloy_id=f"SYN{len(rows)+1:04d}",
-            Ref_source_num=f"DEMO-SRC{len(rows)%12+1:02d}",
-            condition_id="900C_100h",
-        )
-        rows.append(row)
-    return pd.DataFrame(rows)
+    return generate_candidates(n, seed, generation_config)[0]
 
 
-def demo_predict(df):
-    """Synthetic analytic outputs, never a trained research predictor."""
-    x = df[FEATURES].to_numpy(float)
-    y = (
-        -10.2
-        - 0.045 * df.Al.to_numpy()
-        - 0.035 * df.Cr.to_numpy()
-        + 0.015 * df.W.to_numpy()
-        + 0.012 * df.Mo.to_numpy()
-        + 0.002 * (df.Temperature.to_numpy() - 900)
-    )
-    vectors = {}
-    for ch in range(1, 7):
-        rng = np.random.default_rng(100 + ch)
-        scaled = x / np.array(
-            [1200, 12, 1000, 100, 1000, 100] + [30] * 21 + [1000, 100]
-        )
-        vectors[ch] = np.tanh(
-            scaled @ rng.normal(0, 1.2, (len(FEATURES), 16)) + rng.normal(0, 0.1, 16)
-        )
-    return (
-        y,
-        vectors,
-        {"mode": "demo", "label": "合成演示 / 非研究模型", "embedding_dim": 16},
-    )
-
-
-def predict(df, mode):
+def predict(df, mode="real"):
+    if mode != "real":
+        raise ValueError("正式研究版本仅支持本地研究模型。")
     df = validate(df)
-    if mode == "demo":
-        y, v, meta = demo_predict(df)
-    elif mode == "real":
-        from app.prediction_engine import predict_real
+    from app.prediction_engine import predict_real
 
-        y, v, meta = predict_real(df, config())
-    else:
-        raise ValueError("未知运行模式。")
+    y, v, meta = predict_real(df, config())
     return df, y, v, meta
 
 
@@ -210,25 +155,8 @@ def references(mode, dim, reference_scope="train", workspace_config=None):
     if reference_scope not in ["train", "train_val"]:
         raise ValueError("参考范围必须为 train 或 train_val。")
     allowed_splits = ["train"] if reference_scope == "train" else ["train", "val"]
-    if mode == "demo":
-        base = generate(96, 7)
-        _, vs, _ = demo_predict(base)
-        result = {}
-        text = [
-            "合成示例：保护性外氧化层的形成。",
-            "合成示例：次表层的内氧化与选择性氧化。",
-            "合成示例：过渡性或非保护性氧化物的生成。",
-            "合成示例：氧与阳离子的耦合传输。",
-            "合成示例：氧化层开裂及剥落特征。",
-            "合成示例：合金元素间的作用关系。",
-        ]
-        for ch in range(1, 7):
-            d = base[KEYS].copy()
-            d["embedding_text"] = text[ch - 1]
-            d["split"] = "train"
-            d["status"] = "synthetic_demo"
-            result[ch] = (d, unit_rows(vs[ch]))
-        return result
+    if mode != "real":
+        raise ValueError("正式研究版本仅使用实际机制参考库。")
     cfg = workspace_config or config()
     result = {}
     for ch in range(1, 7):

@@ -139,7 +139,7 @@ class CandidateHttpTests(unittest.TestCase):
         with self.request(
             "/api/screen",
             {
-                "mode": "demo",
+                "mode": "real",
                 "candidate_source": "generated",
                 "n": 4,
                 "seed": 123,
@@ -166,7 +166,7 @@ class CandidateHttpTests(unittest.TestCase):
         with self.request(
             "/api/screen",
             {
-                "mode": "demo",
+                "mode": "real",
                 "candidate_source": "csv",
                 "csv": frame.to_csv(index=False),
                 "generation_config": {"bad": "ignored"},

@@ -113,6 +113,8 @@ def run_inputs(run_id):
 
     directory = run_directory(run_id)
     result = core.read_json(directory / "result.json")
+    if result.get("metadata", {}).get("mode") != "real":
+        raise ValueError("历史非研究运行不可用于正式机制分析。")
     manifest = core.read_json(directory / "manifest.json")
     table = core.normalize_keys(
         pd.read_csv(directory / "prediction.csv", dtype={k: str for k in core.KEYS})
@@ -139,8 +141,8 @@ def run_inputs(run_id):
 
 
 def library(mode, cfg=None, scope="train"):
-    if mode == "demo":
-        return core.references("demo", 16, scope)
+    if mode != "real":
+        raise ValueError("正式研究版本仅使用实际机制参考库。")
     cfg = cfg or core.config()
     header = pd.read_csv(core.path_for(cfg["references"]["1"]), nrows=0)
     cols = [c for c in header if c.startswith("emb_") and c[4:].isdigit()]
@@ -509,13 +511,7 @@ def global_space(lib, mode, cfg, workspace, progress):
     frames = []
     sources = []
     for ch, (ref, _) in lib.items():
-        raw = raw_channel(ch, ref, cfg, workspace) if mode == "real" else None
-        if mode == "demo":
-            base = core.generate(96, 7)[core.FEATURES].to_numpy(float)
-            scale = np.maximum(np.std(base, axis=0), 1)
-            shared = (base / scale) @ np.random.default_rng(11).normal(0, 0.1, (29, 24))
-            shared[:, ch - 1] += 2.0
-            raw = (core.unit_rows(shared), "synthetic_shared_space_not_scibert")
+        raw = raw_channel(ch, ref, cfg, workspace)
         if raw is None:
             return {
                 "points": [],
@@ -545,24 +541,18 @@ def global_space(lib, mode, cfg, workspace, progress):
         "points": points,
         "source": sources,
         "cache_key": key,
-        "fit_scope": (
-            "train_only_raw_text" if mode == "real" else "synthetic_train_only"
-        ),
-        "note": (
-            "六通道共同原始文本空间；需由用户确认六份向量来自同一固定编码器及同一文本模式。"
-            if mode == "real"
-            else "合成共享空间展示，非 SciBERT 或论文结果。"
-        ),
+        "fit_scope": "train_only_raw_text",
+        "note": "六通道共同原始文本空间；需由用户确认六份向量来自同一固定编码器及同一文本模式。",
     }
 
 
 def atlas(mode, scope, cfg, progress=lambda _: None):
-    workspace = core.config() if mode == "real" else None
+    workspace = core.config()
     lib = library(mode, workspace, scope)
     channels = []
     for ch, (frame, matrix) in lib.items():
         progress(f"CH {ch}：空间坐标与高维聚类")
-        imported = import_coordinates(ch, frame, cfg) if mode == "real" else None
+        imported = import_coordinates(ch, frame, cfg)
         if imported is None:
             _, xy, key = fit_training_umap(frame, matrix, cfg, progress)
             source = "train_fitted_umap"

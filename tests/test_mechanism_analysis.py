@@ -62,8 +62,8 @@ class AnalysisTests(unittest.TestCase):
         self.run_id = "run_20261012_120000_a1b2c3"
         self.directory = self.root / "outputs" / self.run_id
         self.directory.mkdir()
-        d, y, v, meta = core.predict(core.generate(3), "demo")
-        case = core.retrieve(d.head(1), {c: x[:1] for c, x in v.items()}, "demo")[0]
+        d, y, v, meta = core.predict(core.generate(3), "real")
+        case = core.retrieve(d.head(1), {c: x[:1] for c, x in v.items()}, "real")[0]
         table = d.head(1).copy()
         table["lgkp_pred"] = y[:1]
         table.to_csv(self.directory / "prediction.csv", index=False)
@@ -225,13 +225,13 @@ class ReferenceScopeTests(unittest.TestCase):
 
     def test_train_test_only_produces_warning_and_never_uses_test(self):
         d = core.generate(3)
-        _, v, _ = core.demo_predict(d)
-        result = core.retrieve(
-            d.head(1),
-            {c: x[:1] for c, x in v.items()},
-            "demo",
-            reference_scope="train_val",
-        )
+        _, _, v, _ = core.predict(d, "real")
+        train_only = core.references("real", next(iter(v.values())).shape[1])
+        with patch.object(core, "references", return_value=train_only):
+            result = core.retrieve(
+                d.head(1), {c: x[:1] for c, x in v.items()}, "real",
+                reference_scope="train_val",
+            )
         self.assertEqual(len(result[0]["warnings"]), 6)
         self.assertTrue(
             all(

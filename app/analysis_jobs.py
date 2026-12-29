@@ -41,6 +41,8 @@ def get_job(ident):
         value.update(status="interrupted", stage="服务重启；已保存的结果仍保留")
     if value["status"] == "completed":
         value["result"] = core.read_json(directory(ident) / "result.json")
+        if value["result"].get("mode") != "real":
+            raise ValueError("历史非研究任务不在正式工作台中显示。")
     return value
 
 
@@ -54,6 +56,11 @@ def list_jobs():
     for p in paths[:30]:
         try:
             value = core.read_json(p)
+            if value["status"] == "completed" and core.read_json(p.parent / "result.json").get("mode") != "real":
+                continue
+            request = core.read_json(p.parent / "request.json").get("request", {})
+            if request.get("mode", "real") != "real":
+                continue
             if value["status"] == "running" and p.parent.name not in ACTIVE:
                 value.update(status="interrupted", stage="服务重启；已保存结果保留")
             rows.append(value)
@@ -114,8 +121,6 @@ def export_result(result, out):
             "模型：" + result["model"],
             "结果为近邻支持的解释，支持关系需人工核对。",
         ]
-        if result["mode"] == "demo":
-            lines.append("合成演示，非研究结果。")
         if kind == "cluster_summary":
             for c in result["clusters"]:
                 lines += [
@@ -162,9 +167,9 @@ def start_job(request):
     if kind not in allowed:
         raise ValueError("未知空间分析任务。")
     cfg = viz.get_config()  # Snapshot settings before the worker starts.
-    mode = request.get("mode", "demo")
+    mode = request.get("mode", "real")
     scope = request.get("scope", "train")
-    if mode not in ["demo", "real"] or scope not in ["train", "train_val"]:
+    if mode != "real" or scope not in ["train", "train_val"]:
         raise ValueError("空间分析模式或参考范围无效。")
     if kind in ["cluster_summary", "pair_summary"]:
         source = get_job(request.get("source_job"))

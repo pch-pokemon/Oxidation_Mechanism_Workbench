@@ -40,7 +40,7 @@
     64
   ],
   "dropout_range": [
-    0.0,
+    0,
     0.3
   ],
   "pretrain_lr_range": [

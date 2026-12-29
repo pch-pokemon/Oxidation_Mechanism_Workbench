@@ -33,7 +33,7 @@ class AnalysisHttpTests(unittest.TestCase):
     def test_http_prediction_preview_async_analysis_export(self):
         sample = core.generate(2).iloc[0].to_dict()
         p = self.call(
-            "/api/predict", {"mode": "demo", "sample": sample, "retrieve": True}
+            "/api/predict", {"mode": "real", "sample": sample, "retrieve": True}
         )
         body = {"run_id": p["run_id"], "sample_index": 0}
         evidence = self.call("/api/analysis/preview", body)

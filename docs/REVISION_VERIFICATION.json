@@ -1,0 +1,350 @@
+{
+  "software_version": "V1.0",
+  "model_metadata": {
+    "mode": "real",
+    "label": "本地研究模型 / CPU",
+    "embedding_dim": 64,
+    "weights_sha256": "6717d081c2d94183c1b1481d833a0774f8e640af8bdc1b361ba7fd3196c7494f",
+    "architecture_sha256": "14a770570f91e859897e545c959f092966108ecdf0ce1fb6dc891ef82adab9ae",
+    "transfer_config_sha256": "49ea984078d1a7c33cc23fd48dbfa496438f707d6ff93c58e08786327ba97602",
+    "scaler_sha256": "9a757dfa70eb5a29ec09294dbeb8341992dacddc8f18bd649ab62b95b13dc617",
+    "transfer_mode": "frozen"
+  },
+  "training_reference_counts": {
+    "1": 517,
+    "2": 391,
+    "3": 491,
+    "4": 438,
+    "5": 436,
+    "6": 404
+  },
+  "training_reference_total": 2677,
+  "case_A": {
+    "input": {
+      "solu_temp": 1200,
+      "solu_time": 12,
+      "middle_temp": 0.0,
+      "middle_time": 0.0,
+      "aging_temp": 900,
+      "aging_time": 100,
+      "Co": 55,
+      "Al": 10,
+      "W": 3,
+      "Ni": 25,
+      "Cr": 7,
+      "Mo": 0.0,
+      "Fe": 0.0,
+      "Nb": 0.0,
+      "C": 0.0,
+      "Hf": 0.0,
+      "Si": 0.0,
+      "Ta": 0.0,
+      "Ti": 0.0,
+      "Y": 0.0,
+      "V": 0.0,
+      "B": 0.0,
+      "Zr": 0.0,
+      "Mn": 0.0,
+      "Sc": 0.0,
+      "La": 0.0,
+      "Re": 0.0,
+      "Temperature": 900,
+      "E_Time": 100,
+      "sample_id": "CASE-A",
+      "Ref_source_num": "USER",
+      "alloy_id": "USER-ALLOY",
+      "condition_id": "900C_100h"
+    },
+    "lgkp_pred": -10.640352249145508,
+    "retrieved_per_channel": {
+      "1": 5,
+      "2": 5,
+      "3": 5,
+      "4": 5,
+      "5": 5,
+      "6": 5
+    }
+  },
+  "case_B": {
+    "counts": {
+      "candidates": 180,
+      "all_pairs": 16110,
+      "kinetic_prescreen_pairs": 1813,
+      "target_pairs": 3,
+      "unique_states": 6
+    },
+    "thresholds": {
+      "prescreen": 0.1,
+      "kinetic": 0.05,
+      "divergence": 0.6,
+      "cross_source_calibration": true
+    },
+    "candidate_generation": {
+      "source": "generated",
+      "requested_count": 180,
+      "generated_count": 180,
+      "seed": 42,
+      "settings": {
+        "elements": {
+          "Al": {
+            "min": 7.0,
+            "max": 15.0,
+            "step": 0.5
+          },
+          "W": {
+            "min": 0.0,
+            "max": 8.0,
+            "step": 0.5
+          },
+          "Ni": {
+            "min": 20.0,
+            "max": 35.0,
+            "step": 0.5
+          },
+          "Cr": {
+            "min": 3.0,
+            "max": 15.0,
+            "step": 0.5
+          },
+          "Mo": {
+            "min": 0.0,
+            "max": 4.0,
+            "step": 0.5
+          },
+          "Fe": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "Nb": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "C": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "Hf": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "Si": {
+            "min": 0.0,
+            "max": 3.0,
+            "step": 0.5
+          },
+          "Ta": {
+            "min": 0.0,
+            "max": 6.0,
+            "step": 0.5
+          },
+          "Ti": {
+            "min": 0.0,
+            "max": 8.0,
+            "step": 0.5
+          },
+          "Y": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "V": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "B": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "Zr": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "Mn": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "Sc": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "La": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          },
+          "Re": {
+            "min": 0.0,
+            "max": 0.0,
+            "step": 0.5
+          }
+        },
+        "co": {
+          "min": 40.0,
+          "max": 80.0
+        },
+        "conditions": {
+          "solu_temp": 1200.0,
+          "solu_time": 12.0,
+          "middle_temp": 0.0,
+          "middle_time": 0.0,
+          "aging_temp": 900.0,
+          "aging_time": 100.0,
+          "Temperature": 900.0,
+          "E_Time": 100.0
+        }
+      },
+      "sampling": "bounded_rejection_sample_without_replacement",
+      "unfiltered_grid_combinations": 3118403925,
+      "eligible_grid_combinations": null,
+      "grid_draws": 10000,
+      "grid_points": {
+        "Al": 17,
+        "W": 17,
+        "Ni": 31,
+        "Cr": 25,
+        "Mo": 9,
+        "Fe": 1,
+        "Nb": 1,
+        "C": 1,
+        "Hf": 1,
+        "Si": 7,
+        "Ta": 13,
+        "Ti": 17,
+        "Y": 1,
+        "V": 1,
+        "B": 1,
+        "Zr": 1,
+        "Mn": 1,
+        "Sc": 1,
+        "La": 1,
+        "Re": 1
+      },
+      "effective_grid_max": {
+        "Al": 15.0,
+        "W": 8.0,
+        "Ni": 35.0,
+        "Cr": 15.0,
+        "Mo": 4.0,
+        "Fe": 0.0,
+        "Nb": 0.0,
+        "C": 0.0,
+        "Hf": 0.0,
+        "Si": 3.0,
+        "Ta": 6.0,
+        "Ti": 8.0,
+        "Y": 0.0,
+        "V": 0.0,
+        "B": 0.0,
+        "Zr": 0.0,
+        "Mn": 0.0,
+        "Sc": 0.0,
+        "La": 0.0,
+        "Re": 0.0
+      },
+      "notes": "非 Co 元素从 min 起按 step 取值且不超过 max；Co 为补足 100 at.% 的余量。随机抽取不同成分状态，非全网格扫描。来源编号为合成占位标识，不代表文献来源。"
+    },
+    "pairs": [
+      {
+        "sample_index_1": 123,
+        "sample_index_2": 172,
+        "sample_1": "CAND0124",
+        "sample_2": "CAND0173",
+        "lgkp_1": -11.301872253417969,
+        "lgkp_2": -11.310676574707031,
+        "abs_delta_lgkp": 0.0088043212890625,
+        "D_mech": 0.6357530972356782,
+        "effective_channels": 5.6953722793899155,
+        "n_high_channels": 2,
+        "ch1_percentile": 0.5711684897564513,
+        "ch2_percentile": 0.6161462400889512,
+        "ch3_percentile": 0.8918880427588864,
+        "ch4_percentile": 0.820028033344926,
+        "ch5_percentile": 0.4799570774412205,
+        "ch6_percentile": 0.5360152686892723
+      },
+      {
+        "sample_index_1": 66,
+        "sample_index_2": 101,
+        "sample_1": "CAND0067",
+        "sample_2": "CAND0102",
+        "lgkp_1": -10.879009246826172,
+        "lgkp_2": -10.91623306274414,
+        "abs_delta_lgkp": 0.03722381591796875,
+        "D_mech": 0.6049719020173808,
+        "effective_channels": 5.505865194247604,
+        "n_high_channels": 2,
+        "ch1_percentile": 0.6202181664350033,
+        "ch2_percentile": 0.35061617271367496,
+        "ch3_percentile": 0.9283889182102256,
+        "ch4_percentile": 0.8048837037739627,
+        "ch5_percentile": 0.5718474761747926,
+        "ch6_percentile": 0.5132609557802895
+      },
+      {
+        "sample_index_1": 80,
+        "sample_index_2": 138,
+        "sample_1": "CAND0081",
+        "sample_2": "CAND0139",
+        "lgkp_1": -11.161737442016602,
+        "lgkp_2": -11.138898849487305,
+        "abs_delta_lgkp": 0.022838592529296875,
+        "D_mech": 0.6023041269985592,
+        "effective_channels": 5.429029476490035,
+        "n_high_channels": 1,
+        "ch1_percentile": 0.27551066658608814,
+        "ch2_percentile": 0.4731226918342224,
+        "ch3_percentile": 0.6614055811070061,
+        "ch4_percentile": 0.7426834023628105,
+        "ch5_percentile": 0.9081839720365904,
+        "ch6_percentile": 0.7382014673805275
+      }
+    ]
+  },
+  "historical_test_reproduction": {
+    "original_rows": 127,
+    "validated_rows": 125,
+    "excluded_out_of_tolerance": [
+      {
+        "Ref_source_num": "r007",
+        "sample_id": "s039",
+        "alloy_id": "NC00sx_800C",
+        "condition_id": "800",
+        "composition_total": 100.3
+      },
+      {
+        "Ref_source_num": "r014",
+        "sample_id": "s063",
+        "alloy_id": "CS-4",
+        "condition_id": "1000",
+        "composition_total": 95.0
+      }
+    ],
+    "matched_stored_predictions": 125,
+    "max_abs_prediction_difference": 2.3530273445260264e-06,
+    "R2_validated_subset": 0.8427452314157465,
+    "MAE_validated_subset": 0.4276923228325497,
+    "RMSE_validated_subset": 0.6005517993354119,
+    "note": "Metrics on accepted subset only; not a new independent test or the original 127-row metric. No source data modified."
+  },
+  "automated_tests": {
+    "total": 42,
+    "passed": 39,
+    "dependency_errors": 3,
+    "other_failures": 0,
+    "dependency": "umap-learn not installed; no available installation package in current environment",
+    "node_handoff": "passed",
+    "js_syntax": "passed",
+    "actual_external_LLM": "not executed; mock response tests only",
+    "actual_SciBERT_encoding": "not executed",
+    "actual_UMAP": "not executed"
+  }
+}

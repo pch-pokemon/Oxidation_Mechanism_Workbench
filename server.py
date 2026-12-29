@@ -18,7 +18,7 @@ from app.core import (
     predict,
     retrieve,
     screen,
-    generate,
+    references,
 )
 from app.task_manager import start_job, list_jobs, job_log
 from app.training_workflow import workflow_status, save_training_config
@@ -135,7 +135,23 @@ def status():
     }
     for ch, value in c["references"].items():
         files["ch" + ch] = {"path": value, "exists": path_for(value).is_file()}
+    reference_counts = None
+    reference_error = None
+    try:
+        columns = pd.read_csv(path_for(c["references"]["1"]), nrows=0).columns
+        dim = sum(k.startswith("emb_") and k[4:].isdigit() for k in columns)
+        if not dim:
+            raise ValueError("参考库缺少机制向量列。")
+        refs = references("real", dim, workspace_config=c)
+        reference_counts = {str(ch): len(frame) for ch, (frame, _) in refs.items()}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        reference_error = str(exc)
+    files_ready = all(v["exists"] for v in files.values())
     return {
+        "reference_counts": reference_counts,
+        "reference_total": sum(reference_counts.values()) if reference_counts is not None else None,
+        "reference_error": reference_error,
+        "model_files_ready": files_ready,
         "version": "1.0.0",
         "python": platform.python_version(),
         "torch_available": bool(importlib.util.find_spec("torch")),
@@ -144,7 +160,6 @@ def status():
         "channels": CHANNELS,
         "features": FEATURES,
         "jobs": list_jobs(),
-        "demo_records": 96,
     }
 
 
@@ -206,13 +221,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(optimization.status())
             if p == "/api/training/config":
                 return self.send(workflow_status())
-            if p == "/api/demo":
-                return self.send(
-                    {
-                        "csv": generate(96, 7).to_csv(index=False),
-                        "rows": records(generate(96, 7)),
-                    }
-                )
             if p == "/api/jobs":
                 return self.send(list_jobs())
             if p == "/api/analysis/config":
@@ -229,8 +237,8 @@ class Handler(BaseHTTPRequestHandler):
                 )
             if p == "/template.csv":
                 return self.file(
-                    ROOT / "data" / "demo" / "input_template.csv",
-                    ROOT / "data" / "demo",
+                    ROOT / "data" / "templates" / "input_template.csv",
+                    ROOT / "data" / "templates",
                 )
             return self.file(
                 ROOT / "web" / ("index.html" if p == "/" else p.lstrip("/")),
@@ -341,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
                     if "sample" in body
                     else parse_table(body["csv"])
                 )
-                df, y, v, meta = predict(raw, body.get("mode", "demo"))
+                df, y, v, meta = predict(raw, body.get("mode", "real"))
                 result = {
                     "metadata": meta,
                     "count": len(df),
@@ -391,7 +399,7 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 else:
                     raise ValueError("未知候选来源。")
-                df, y, v, meta = predict(raw, body.get("mode", "demo"))
+                df, y, v, meta = predict(raw, body.get("mode", "real"))
                 result = screen(
                     df,
                     y,
@@ -417,7 +425,7 @@ def main():
     args = parser.parse_args()
     httpd = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(
-        f"氧化机制表征学习与动力学分析软件 V1.0\n打开 http://127.0.0.1:{args.port}\n按 Ctrl+C 退出。",
+        f"高温合金氧化机理多通道表征学习与智能解析系统 V1.0\n打开 http://127.0.0.1:{args.port}\n按 Ctrl+C 退出。",
         flush=True,
     )
     try:

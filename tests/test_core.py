@@ -26,10 +26,18 @@ class WorkflowTests(unittest.TestCase):
             list(core.validate(aliased)[core.FEATURES].columns), core.FEATURES
         )
 
+    def test_composition_boundary(self):
+        d = core.generate(3)
+        d.loc[0, "Co"] += 0.2
+        core.validate(d)
+        d.loc[0, "Co"] += 0.0001
+        with self.assertRaises(ValueError):
+            core.validate(d)
+
     def test_source_exclusion_and_train_only(self):
         d = core.generate(3)
-        _, v, _ = core.demo_predict(d)
-        result = core.retrieve(d.head(1), {c: x[:1] for c, x in v.items()}, "demo")
+        _, _, v, _ = core.predict(d, "real")
+        result = core.retrieve(d.head(1), {c: x[:1] for c, x in v.items()}, "real")
         for ch in result[0]["channels"]:
             self.assertEqual(len(ch["neighbors"]), 5)
             self.assertTrue(
@@ -82,8 +90,8 @@ class WorkflowTests(unittest.TestCase):
                     self.assertEqual(r.sample_id.tolist(), ["s0", "s1", "s2"])
 
     def test_screen_counts_against_brute_force(self):
-        d, y, v, meta = core.predict(core.generate(20), "demo")
-        result = core.screen(d, y, v, "demo", 0.05, 0, 0.10, True)
+        d, y, v, meta = core.predict(core.generate(20), "real")
+        result = core.screen(d, y, v, "real", 0.05, 0, 0.10, True)
         brute = sum(
             abs(y[i] - y[j]) <= 0.10
             for i in range(len(y))
